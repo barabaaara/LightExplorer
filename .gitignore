@@ -1,0 +1,18 @@
+# .NET build output and Visual Studio user settings
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.rsuser
+
+# Local publish output, benchmarks, test data, logs, and screenshots
+/artifacts/
+
+# Local environment settings and signing keys
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pfx
+*.p12

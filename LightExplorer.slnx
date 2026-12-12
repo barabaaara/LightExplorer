@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/LightExplorer.Core/LightExplorer.Core.csproj" />
+  <Project Path="src/LightExplorer.Infrastructure/LightExplorer.Infrastructure.csproj" />
+  <Project Path="src/LightExplorer.App/LightExplorer.App.csproj" />
+  <Project Path="tests/LightExplorer.Tests/LightExplorer.Tests.csproj" />
+</Solution>

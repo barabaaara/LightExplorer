@@ -1,0 +1,29 @@
+<Application x:Class="LightExplorer.App.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    ShutdownMode="OnMainWindowClose">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Surface" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Chrome" Color="#F1F5FA" />
+    <SolidColorBrush x:Key="Line" Color="#DCE4EE" />
+    <SolidColorBrush x:Key="Ink" Color="#17293C" />
+    <SolidColorBrush x:Key="Muted" Color="#486077" />
+    <SolidColorBrush x:Key="Accent" Color="#155E9C" />
+    <SolidColorBrush x:Key="Selected" Color="#D9EBFF" />
+    <SolidColorBrush x:Key="Hover" Color="#E8F1FA" />
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="10,3"/>
+      <Setter Property="Background" Value="{DynamicResource Surface}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Padding" Value="7,2"/>
+      <Setter Property="Background" Value="{DynamicResource Surface}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+    </Style>
+  </Application.Resources>
+</Application>
