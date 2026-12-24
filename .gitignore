@@ -1,0 +1,48 @@
+# Visual Studio の作業フォルダ
+.vs/
+
+# ビルドの出力（ソリューション内の build/ に出す）
+build/
+[Dd]ebug/
+[Rr]elease/
+x64/
+[Bb]in/
+[Oo]bj/
+*.obj
+*.pch
+*.pdb
+*.ilk
+*.idb
+*.ipdb
+*.iobj
+*.tlog
+*.lastbuildstate
+*.exe
+*.dll
+*.lib
+*.exp
+
+# IntelliSense のデータベース
+ipch/
+*.VC.db
+*.VC.opendb
+*.sdf
+*.opensdf
+
+# ユーザー固有の設定
+*.user
+*.suo
+*.aps
+
+# 試作・テストの結果ファイル
+**/poc/results/
+**/testdata/
+
+# 業務で使っているフォルダのパスが書かれているため、Git 管理しない
+**/poc/poc_tabs.txt
+TestResults/
+
+# Google ドライブ・OS が作るファイル
+desktop.ini
+Thumbs.db
+*.tmp
