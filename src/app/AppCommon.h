@@ -37,6 +37,7 @@
 
 #include "../core/AddressHistory.h"
 #include "../core/AsyncFileWriter.h"
+#include "../core/ClipboardPolicy.h"
 #include "../core/Connection.h"
 #include "../core/IniFile.h"
 #include "../core/Logger.h"

@@ -21,13 +21,13 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset Condition="'$(PlatformToolset)' == ''">$(DefaultPlatformToolset)</PlatformToolset>
+    <PlatformToolset>v142</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset Condition="'$(PlatformToolset)' == ''">$(DefaultPlatformToolset)</PlatformToolset>
+    <PlatformToolset>v142</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
@@ -76,6 +76,7 @@
   <ItemGroup>
     <ClCompile Include="AddressHistory.cpp" />
     <ClCompile Include="AsyncFileWriter.cpp" />
+    <ClCompile Include="ClipboardPolicy.cpp" />
     <ClCompile Include="Connection.cpp" />
     <ClCompile Include="IniFile.cpp" />
     <ClCompile Include="Logger.cpp" />
@@ -90,6 +91,7 @@
   <ItemGroup>
     <ClInclude Include="AddressHistory.h" />
     <ClInclude Include="AsyncFileWriter.h" />
+    <ClInclude Include="ClipboardPolicy.h" />
     <ClInclude Include="Connection.h" />
     <ClInclude Include="CoreCommon.h" />
     <ClInclude Include="IniFile.h" />

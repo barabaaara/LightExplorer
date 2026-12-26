@@ -63,6 +63,7 @@ struct Paths {
     std::wstring profile;  // testdata\profile
     std::wstring nav;      // testdata\nav（移動のテスト用。a\b\c、検索用のファイル、tabs\t01〜t30）
     std::wstring work;     // testdata\work（ファイル操作のテスト用。テストのたびに作り直す）
+    std::wstring work2;    // testdata\work2（終了後の貼り付けのテストの貼り付け先。テストのたびに作り直す）
     std::wstring results;  // testdata\results
 };
 const Paths& P();

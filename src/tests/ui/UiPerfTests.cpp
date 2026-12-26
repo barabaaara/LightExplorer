@@ -1,4 +1,4 @@
-﻿// 性能テスト（PF-01〜08。テスト設計書 4.3）
+﻿// 性能テスト（PF-01〜09。テスト設計書 4.3）
 // testdata\perf のフォルダだけを使う。時間は /perflog の記録（アプリ内で測った時間）を読む。
 // 結果は testdata\results\perf_summary.txt にもまとめる。
 #include "UiTestCommon.h"
@@ -347,6 +347,35 @@ public:
                                  ss.count, ss.avg, ss.max, saveOk ? L"合格" : L"不合格"));
         LE_ASSERT_TRUE(startOk);
         LE_ASSERT_TRUE(saveOk);
+    }
+
+    // PF-09：1,000 個のファイルをコピーして終了したときの、クリップボードの書き出しの時間（LST-09）。3 回とも 0.5 秒以内
+    TEST_METHOD(PF09_ClipboardSave) {
+        const std::wstring folder = Perf(L"files1000");
+        std::vector<double> saves;
+        for (int run = 0; run < 3; ++run) {
+            WriteSession({folder}, 0);
+            std::wstring name = le::Fmt(L"perf_pf09_%d.csv", run);
+            App app(PerfArg(name));
+            app.ClickElement(app.WaitListItem(L"file0001", 10000, true).Get());
+            app.RequireLocation(folder);
+            app.Keys({VK_CONTROL, 'A'});
+            app.Keys({VK_CONTROL, 'C'});
+            WaitOrFail([] { return ClipboardIsTestdataOnly(); }, 5000, L"クリップボードに testdata のファイルが入る");
+            app.Close();
+            int items = 0;
+            for (const auto& e : ReadPerfLog(ResultPath(name))) {
+                if (e.op != L"clipboard-save") continue;
+                saves.push_back(e.ms);
+                items = e.items;
+            }
+            LE_ASSERT_INT(1000, items);
+        }
+        Stat st = Stats(saves);
+        bool ok = st.count == 3 && st.max <= 500.0;
+        Report(kSummary, le::Fmt(L"PF-09 終了時のクリップボードの書き出し（1,000 個）：%d 回、平均 %.1f ms、最大 %.1f ms（基準 すべて 500 ms 以内）→ %ls",
+                                 st.count, st.avg, st.max, ok ? L"合格" : L"不合格"));
+        LE_ASSERT_TRUE(ok);
     }
 };
 

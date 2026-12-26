@@ -156,6 +156,7 @@ const Paths& P() {
         r.profile = root + L"\\profile";
         r.nav = root + L"\\nav";
         r.work = root + L"\\work";
+        r.work2 = root + L"\\work2";
         r.results = root + L"\\results";
         return r;
     }();
