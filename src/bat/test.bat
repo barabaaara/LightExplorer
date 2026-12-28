@@ -17,7 +17,7 @@ rem    sidepanel ‚ğ•t‚¯‚é‚ÆA«”\ƒeƒXƒg‚ğƒTƒCƒhƒpƒlƒ‹•\¦‚ ‚è‚Ås‚¤iŠù’è‚Í”ñ•\
 rem    only:<–¼‘O‚Ìˆê•”> ‚ğ•t‚¯‚é‚ÆA‚»‚Ì–¼‘O‚ÌƒeƒXƒg‚¾‚¯‚ğÀs‚·‚éi—áFtest.bat endurance only:ED05j
 rem      •¡”‚Ì‚Æ‚«‚Í + ‚Å‚Â‚È‚®i—áFtest.bat endurance only:ED04+ED07j
 rem
-rem  EÀs‘O‚É build.bat ‚Åƒrƒ‹ƒh‚·‚é
+rem  EÀs‘O‚É build.bat ‚Åƒrƒ‹ƒh‚·‚éiƒrƒ‹ƒhƒc[ƒ‹‚âƒeƒXƒg—p‚Ì•”•i‚ª‚È‚¯‚ê‚ÎAƒeƒXƒg‚Í‚µ‚È‚¢j
 rem  EƒeƒXƒg‚Åg‚¤ƒtƒ@ƒCƒ‹‚Í testdata\ ‚Ì’†‚¾‚¯‚Éì‚é
 rem  EŒ‹‰Ê‚Í testdata\results\ ‚Éo—Í‚·‚é
 rem      unit.trx / ui.trx / perf.trx / endurance.trx   ƒeƒXƒgŒ‹‰Êi‘S€–Ú‚Ì‡”Ûj
@@ -55,7 +55,7 @@ goto :parse
 :parsed
 
 rem ---- ƒrƒ‹ƒh ----
-call "%BATDIR%build.bat" %CONFIG% nopause
+call "%BATDIR%build.bat" %CONFIG% nopause needtests
 if errorlevel 1 goto :buildfail
 
 rem ---- vstest.console.exeiVisual Studio •t‘®‚ÌƒeƒXƒgÀsƒc[ƒ‹j‚ğ’T‚· ----
@@ -65,6 +65,7 @@ set "VSTEST="
 rem build.bat ‚Æ“¯‚¶ Visual Studio ‚ÌƒeƒXƒgÀsƒc[ƒ‹‚ğg‚¤
 for /f "usebackq tokens=*" %%i in (`"%VSWHERE%" -latest -version [16.0^,^) -products * -requires Microsoft.Component.MSBuild Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do (
   if not defined VSTEST if exist "%%i\Common7\IDE\Extensions\TestPlatform\vstest.console.exe" set "VSTEST=%%i\Common7\IDE\Extensions\TestPlatform\vstest.console.exe"
+  if not defined VSTEST if exist "%%i\Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe" set "VSTEST=%%i\Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe"
 )
 if not defined VSTEST goto :novstest
 
@@ -182,7 +183,8 @@ set "EXITCODE=1"
 goto :end
 
 :novstest
-echo [ƒGƒ‰[] vstest.console.exe ‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñBVisual Studio 2019 ˆÈ~‚ÌƒeƒXƒgÀsƒc[ƒ‹‚ªƒCƒ“ƒXƒg[ƒ‹‚³‚ê‚Ä‚¢‚é‚©Šm”F‚µ‚Ä‚­‚¾‚³‚¢B
+echo [ƒGƒ‰[] vstest.console.exeiƒeƒXƒgÀsƒc[ƒ‹j‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñB
+echo uVisual Studio Installerv‚Ìm•ÏXn¨mŒÂ•Ê‚ÌƒRƒ“ƒ|[ƒlƒ“ƒgn‚ÅuƒeƒXƒg ƒc[ƒ‹‚ÌƒRƒA‹@”\v‚ğ’Ç‰Á‚µ‚Ä‚­‚¾‚³‚¢B
 set "EXITCODE=1"
 goto :end
 

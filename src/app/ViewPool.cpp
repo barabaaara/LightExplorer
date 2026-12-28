@@ -93,6 +93,10 @@ void ViewPool::HideAllExcept(const ShellViewHost* keep) {
     }
 }
 
+void ViewPool::MarkAllStale() {
+    for (auto& s : slots_) s.host->MarkStale();
+}
+
 void ViewPool::DestroySlot(size_t index) {
     ShellViewHost* host = slots_[index].host;
     slots_.erase(slots_.begin() + static_cast<std::ptrdiff_t>(index));

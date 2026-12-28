@@ -43,6 +43,8 @@
 #define IDC_SET_EXPORT_NOTE 1052
 #define IDC_SET_IMPORT 1053
 #define IDC_SET_IMPORT_NOTE 1054
+#define IDC_SET_EXPLORER_OPTIONS 1060  // open the Windows "File Explorer Options" dialog (ETC-09)
+#define IDC_SET_EXPLORER_NOTE 1061
 // export / import dialogs
 #define IDC_TR_SETTINGS 1101
 #define IDC_TR_TABS 1102

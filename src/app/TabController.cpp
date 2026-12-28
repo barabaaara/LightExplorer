@@ -187,6 +187,7 @@ void TabController::ShowActive() {
         PerfLog::Instance().Write(L"switch-cached", loc.title, NowMs() - switchStart_, -1);
         switchStart_ = 0;
         ui_->OnActiveViewChanged();
+        RefreshIfStale();
         return;
     }
     if (!rt.notice.empty() && !rt.pending.active) {
@@ -662,6 +663,7 @@ void TabController::OnConnectionResult(std::unique_ptr<ConnectionCheckResult> re
         }
     }
     if (changed) ui_->OnTabsChanged();
+    RefreshIfStale();  // 接続できない間は後回しにしていた更新
     for (uint32_t id : retry) {
         const le::TabData* t = model_.Find(id);
         if (!t || model_.ActiveId() != id) continue;
@@ -710,6 +712,23 @@ void TabController::ApplySettings() {
     for (auto& kv : runtime_) {
         if (!pool_.HostOf(kv.first)) kv.second.loaded = false;
     }
+}
+
+// ---- Windows のエクスプローラーの設定の反映（LST-05。設計書 4.22）----
+void TabController::OnExplorerSettingsChanged() {
+    if (shuttingDown_) return;
+    pool_.MarkAllStale();
+    RefreshIfStale();
+}
+
+void TabController::RefreshIfStale() {
+    if (shuttingDown_) return;
+    ShellViewHost* h = ActiveHost();
+    if (!h || !h->Stale()) return;
+    const Runtime& rt = Rt(model_.ActiveId());
+    // 移動中なら、移動先の一覧は今の設定で表示される。接続できないフォルダは、待たされるため更新しない（印は残す）
+    if (rt.pending.active || rt.conn.Offline()) return;
+    h->Refresh();
 }
 
 void TabController::RecreateViews() {

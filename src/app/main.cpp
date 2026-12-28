@@ -5,6 +5,7 @@
 //   /profile:<フォルダ>                        設定・タブ情報・ログの置き場所を変える（自動テスト用）
 //   /perflog:<ファイル>                        各操作の所要時間を記録する（性能テスト用）
 //   /uninstall                                 アンインストール（「インストールされているアプリ」から呼ばれる）
+// ファイル名が LightExplorer_Setup_<版数>.exe のときは、インストールの画面を開く（ENV-03・08。設計書 4.12）
 #include "AppCommon.h"
 #include "ClipboardAsync.h"
 #include "Diagnostics.h"
@@ -136,7 +137,10 @@ void RunMessageLoop(MainWindow& win) {
 void LaunchInstalled(const std::wstring& exe) {
     std::wstring cmd = L"\"" + exe + L"\"";
     std::wstring dir = le::ParentDirectory(exe);
-    if (!LaunchProcess(nullptr, cmd, dir.c_str())) {
+    DWORD pid = 0;
+    if (LaunchProcess(nullptr, cmd, dir.c_str(), &pid)) {
+        AllowSetForegroundWindow(pid);  // 新しいウィンドウが前面に出られるように
+    } else {
         LE_LOG_ERROR(L"App", L"インストールした exe を起動できません (エラー %lu)", GetLastError());
     }
 }
@@ -181,6 +185,14 @@ int APIENTRY wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR, int nCmdShow) {
         int r = Installer::RunUninstall(le::HashHex(le::ToLower(appData)), appData, localData);
         if (SUCCEEDED(hr)) CoUninitialize();
         return r;
+    }
+
+    if (Installer::IsSetupExe()) {
+        HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+        std::wstring exe = Installer::RunSetup();
+        if (SUCCEEDED(hr)) CoUninitialize();
+        if (!exe.empty()) LaunchInstalled(exe);
+        return 0;
     }
 
     // 多重起動の防止（ETC-04）。2 回目の起動は、引数を起動中のウィンドウへ渡して終わる

@@ -89,6 +89,8 @@ private:
     void ApplyImport(const ImportRequest& request);
     // 戻る/進む履歴の保存（RST-07。設計書 4.9）。wait：書き終わるまで待つ（終了時・シャットダウン時）
     void SaveTabHistory(bool wait);
+    // Windows のエクスプローラーの設定（拡張子の表示など）の変更の反映（LST-05。設計書 4.22）
+    void CheckExplorerSettings();
     // 資源の確認と再起動のおすすめ（REL-05。設計書 4.15）
     void CheckResources();
     void DismissRestartNotice();
@@ -108,6 +110,7 @@ private:
     NoticePanel notice_;
     InfoBar infoBar_;
     le::RestartAdvisor restartAdvisor_;
+    le::ExplorerSettingsWatcher explorerSettings_{le::ReadExplorerSetting};  // LST-05
     bool restartRequested_ = false;
     HWND btnBack_ = nullptr;
     HWND btnForward_ = nullptr;

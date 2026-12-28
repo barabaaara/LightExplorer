@@ -114,6 +114,15 @@ HRESULT OpenItem(HWND owner, PCIDLIST_ABSOLUTE pidl) {
     return ShellExecuteExW(&sei) ? S_OK : HRESULT_FROM_WIN32(GetLastError());
 }
 
+HRESULT OpenExplorerOptions() {
+    ComPtr<IOpenControlPanel> panel;
+    HRESULT hr = CoCreateInstance(CLSID_OpenControlPanel, nullptr, CLSCTX_INPROC_SERVER, __uuidof(IOpenControlPanel),
+                                  panel.put_void());
+    if (FAILED(hr)) return hr;
+    AllowSetForegroundWindow(ASFW_ANY);  // 画面は別のプロセスで開くため、前面に出られるようにしておく
+    return panel->Open(L"Microsoft.FolderOptions", nullptr, nullptr);
+}
+
 bool LaunchProcess(const wchar_t* exe, std::wstring& commandLine, const wchar_t* directory, DWORD* pid) {
     STARTUPINFOW si{};
     si.cb = sizeof(si);

@@ -1,4 +1,4 @@
-﻿// UI テスト：保存（UI-28〜30・44）、設定画面（UI-33・39）、ログ（UI-34）、設定の移行（UI-45・46）
+﻿// UI テスト：保存（UI-28〜30・44）、設定画面（UI-33・39・53）、ログ（UI-34）、設定の移行（UI-45・46）
 #include "UiTestCommon.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -60,6 +60,15 @@ void ImportFile(App& app, const std::wstring& path, bool append) {
         WaitOrFail([&] { return Checked(im, kIdTrAppend); }, 3000, L"「今の後ろに追加する」が選ばれる");
     }
     App::CloseDialog(im, IDOK);
+}
+
+// Windows の「エクスプローラーのオプション」の画面（LightExplorer とは別のプロセスで開く）
+HWND ExplorerOptionsWindow() {
+    HWND h = nullptr;
+    while ((h = FindWindowExW(nullptr, h, L"#32770", L"エクスプローラーのオプション")) != nullptr) {
+        if (IsWindowVisible(h)) return h;
+    }
+    return nullptr;
 }
 
 WINDOWPLACEMENT PlacementOf(HWND hwnd) {
@@ -281,6 +290,31 @@ public:
         dlg = app.OpenSettings();
         LE_ASSERT_TRUE(WindowTextOf(GetDlgItem(dlg, kIdSetPageTitle)) == L"表示");
         LE_ASSERT_TRUE(IsWindowVisible(App::SettingsItem(dlg, kIdSetShowUp)) != FALSE);
+        App::CloseDialog(dlg, IDCANCEL);
+        WaitOrFail([&] { return !IsWindow(dlg); }, 3000, L"設定画面が閉じる");
+    }
+
+    // UI-53：設定画面の「表示」のページのボタンで、Windows の「エクスプローラーのオプション」が開く（ETC-09）。
+    //        開いた画面では何も変えずに閉じる（Windows の設定は変えない）
+    TEST_METHOD(UI53_OpenExplorerOptions) {
+        if (ExplorerOptionsWindow()) Assert::Fail(L"「エクスプローラーのオプション」を閉じてから実行してください");
+        WriteSession({Nav(L"a")}, 0);
+        App app;
+        HWND dlg = app.OpenSettings();
+        App::SelectSettingsPage(dlg, kSetPageView);
+        HWND button = App::SettingsItem(dlg, kIdSetExplorerOptions);
+        WaitOrFail([&] { return button && IsWindowVisible(button); }, 3000, L"「表示」のページにボタンが表示される");
+        std::wstring note = WindowTextOf(App::SettingsItem(dlg, kIdSetExplorerNote));
+        LE_ASSERT_TRUE(note.find(L"標準のエクスプローラーにも反映") != std::wstring::npos);
+        LE_ASSERT_TRUE(note.find(L"LightExplorer には効かない項目") != std::wstring::npos);
+        // ボタンはページの中にあるため、押した知らせはページ（ボタンの親）に送る
+        PostMessageW(GetParent(button), WM_COMMAND, MAKEWPARAM(kIdSetExplorerOptions, BN_CLICKED),
+                     reinterpret_cast<LPARAM>(button));
+        WaitOrFail([] { return ExplorerOptionsWindow() != nullptr; }, 15000, L"「エクスプローラーのオプション」が開く");
+        HWND options = ExplorerOptionsWindow();
+        PostMessageW(options, WM_CLOSE, 0, 0);
+        WaitOrFail([&] { return !IsWindow(options) || !IsWindowVisible(options); }, 5000, L"「エクスプローラーのオプション」が閉じる");
+        LE_ASSERT_TRUE(IsWindowVisible(dlg) != FALSE);  // LightExplorer の設定画面は開いたまま
         App::CloseDialog(dlg, IDCANCEL);
         WaitOrFail([&] { return !IsWindow(dlg); }, 3000, L"設定画面が閉じる");
     }

@@ -36,6 +36,9 @@ std::wstring KnownFolderPath(REFKNOWNFOLDERID id, DWORD flags);
 // 既定のアプリで開く
 HRESULT OpenItem(HWND owner, PCIDLIST_ABSOLUTE pidl);
 
+// Windows の「エクスプローラーのオプション」（フォルダー オプション）の画面を開く（ETC-09。閉じるのは待たない）
+HRESULT OpenExplorerOptions();
+
 // プロセスを起動する（終わるのは待たない）。exe が nullptr なら commandLine の先頭を実行ファイルとする。
 // 失敗したら false（理由は GetLastError）。pid が nullptr でなければ、起動したプロセスの ID を入れる
 bool LaunchProcess(const wchar_t* exe, std::wstring& commandLine, const wchar_t* directory, DWORD* pid = nullptr);

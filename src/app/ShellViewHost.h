@@ -35,6 +35,9 @@ public:
     void Destroy();
     HRESULT Navigate(PCIDLIST_ABSOLUTE pidl);
     void Refresh();
+    // Windows のエクスプローラーの設定が変わって、一覧の更新が必要か（LST-05。更新するか、別のフォルダへ移動すると false に戻る）
+    void MarkStale() { stale_ = true; }
+    bool Stale() const { return stale_; }
     void SetBounds(const RECT& rc);
     void SetVisible(bool visible);
     // SetVisible(true) の状態か（メイン ウィンドウが最小化されていても true）
@@ -90,4 +93,5 @@ private:
     ComPtr<IConnectionPoint> viewCP_;
     DWORD viewCookie_ = 0;
     bool ourNavigation_ = false;
+    bool stale_ = false;
 };

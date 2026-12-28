@@ -275,6 +275,8 @@ enum : int {
     kIdSetAddrHistory = 1040,  // アドレスバーの編集を始めたときに、移動した場所の履歴を表示する
     kIdSetExport = 1051,       // 設定の移行：［エクスポート...］
     kIdSetImport = 1053,       // 設定の移行：［インポート...］
+    kIdSetExplorerOptions = 1060,  // 表示：［エクスプローラーのオプションを開く...］
+    kIdSetExplorerNote = 1061,     // その下の注意書き
     // エクスポート画面・インポート画面（設計書 11.2）
     kIdTrSettings = 1101,
     kIdTrTabs = 1102,

@@ -1,4 +1,4 @@
-﻿// LightExplorer: 多重起動の防止と、起動中のウィンドウへの引数の受け渡し
+﻿// LightExplorer: 多重起動の防止、起動中のウィンドウの検索と引数の受け渡し
 #pragma once
 #include "AppCommon.h"
 
@@ -14,6 +14,10 @@ public:
     void Release();
 
     static bool IsRunning(const std::wstring& key);
+    // 起動中のメイン ウィンドウ（見つからなければ nullptr）
+    static HWND FindMainWindow(const std::wstring& key);
+    // 設定フォルダに関係なく、起動中のすべてのメイン ウィンドウ
+    static std::vector<HWND> AllMainWindows();
     // 起動中のウィンドウへフォルダのパスを渡して前面に出す
     static bool Forward(const std::wstring& key, const std::wstring& path);
     // メイン ウィンドウに識別子を付ける（Forward で探すため）

@@ -21,13 +21,13 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
@@ -78,11 +78,13 @@
     <ClCompile Include="AsyncFileWriter.cpp" />
     <ClCompile Include="ClipboardPolicy.cpp" />
     <ClCompile Include="Connection.cpp" />
+    <ClCompile Include="ExplorerSettings.cpp" />
     <ClCompile Include="IniFile.cpp" />
     <ClCompile Include="Logger.cpp" />
     <ClCompile Include="ResourceAdvisor.cpp" />
     <ClCompile Include="Settings.cpp" />
     <ClCompile Include="SettingsTransfer.cpp" />
+    <ClCompile Include="SetupPolicy.cpp" />
     <ClCompile Include="TabHistory.cpp" />
     <ClCompile Include="StringUtil.cpp" />
     <ClCompile Include="TabModel.cpp" />
@@ -94,11 +96,13 @@
     <ClInclude Include="ClipboardPolicy.h" />
     <ClInclude Include="Connection.h" />
     <ClInclude Include="CoreCommon.h" />
+    <ClInclude Include="ExplorerSettings.h" />
     <ClInclude Include="IniFile.h" />
     <ClInclude Include="Logger.h" />
     <ClInclude Include="ResourceAdvisor.h" />
     <ClInclude Include="Settings.h" />
     <ClInclude Include="SettingsTransfer.h" />
+    <ClInclude Include="SetupPolicy.h" />
     <ClInclude Include="TabHistory.h" />
     <ClInclude Include="StringUtil.h" />
     <ClInclude Include="TabModel.h" />

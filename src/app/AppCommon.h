@@ -39,15 +39,18 @@
 #include "../core/AsyncFileWriter.h"
 #include "../core/ClipboardPolicy.h"
 #include "../core/Connection.h"
+#include "../core/ExplorerSettings.h"
 #include "../core/IniFile.h"
 #include "../core/Logger.h"
 #include "../core/ResourceAdvisor.h"
 #include "../core/Settings.h"
 #include "../core/SettingsTransfer.h"
+#include "../core/SetupPolicy.h"
 #include "../core/StringUtil.h"
 #include "../core/TabHistory.h"
 #include "../core/TabModel.h"
 #include "../core/ViewPoolPolicy.h"
+#include "version.h"
 
 #ifdef _MSC_VER
 #pragma comment(lib, "comctl32.lib")
@@ -63,8 +66,10 @@
 
 extern HINSTANCE g_hInst;
 
-// 版数（resource の VERSIONINFO と合わせる）
-#define LE_VERSION_TEXT L"1.0.0"
+// 版数（version.h で管理する）を、ワイド文字列にしたもの
+#define LE_WIDEN2(s) L##s
+#define LE_WIDEN(s) LE_WIDEN2(s)
+#define LE_VERSION_TEXT LE_WIDEN(LE_VERSION_STRING)
 
 // DShellFolderViewEvents（ファイル一覧の列挙完了などの通知）
 static const IID kDIID_DShellFolderViewEvents = {0x62112AA2, 0xEBE4, 0x11cf, {0xA5, 0xFB, 0x00, 0x20, 0xAF, 0xE7, 0x29, 0x2D}};
@@ -90,6 +95,7 @@ enum : UINT_PTR {
     kTimerResourceCheck = 4,  // 資源の確認（再起動のおすすめ。既定 10 分ごと）
     kTimerConnection = 5,     // 接続の確認（接続できないタブの×印。起動の 3 秒後、その後は既定 60 秒ごと）
     kTimerSaveHistory = 6,    // 戻る/進む履歴の保存（変化の 3 秒後。RST-07）
+    kTimerExplorerSettings = 7,  // Windows のエクスプローラーの設定が変わったかの確認（0.2 秒後に 1 回。LST-05）
 };
 
 // Segoe MDL2 Assets の記号

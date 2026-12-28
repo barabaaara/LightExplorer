@@ -37,6 +37,7 @@ const UINT kResourceLogIntervalMs = 60 * 60 * 1000;  // 1 時間
 const UINT kFirstConnectionCheckMs = 3000;  // 起動から最初の接続の確認まで（起動の処理と重ならないように少し待つ）
 const UINT kSessionSaveDelayMs = 1000;      // タブ情報の保存：最後の変化の 1 秒後（RST-01。設計書 4.9）
 const UINT kHistorySaveDelayMs = 3000;      // 戻る/進む履歴の保存：変化の 3 秒後にまとめて書く（RST-07。設計書 4.9）
+const UINT kExplorerSettingsDelayMs = 200;  // Windows のエクスプローラーの設定の確認：通知が続けて届くため、まとめて 1 回だけ行う（LST-05）
 const DWORD kHistoryFlushMs = 5000;         // 終了時に、戻る/進む履歴を書き終わるまで待つ時間の上限
 
 // 3 桁ごとに区切った数（お知らせの文言用）
@@ -729,6 +730,14 @@ void MainWindow::ApplyImport(const ImportRequest& request) {
     PostMessageW(hwnd_, WM_CLOSE, 0, 0);
 }
 
+// ---- Windows のエクスプローラーの設定の反映（LST-05。設計書 4.22）----
+void MainWindow::CheckExplorerSettings() {
+    KillTimer(hwnd_, kTimerExplorerSettings);
+    if (!controller_ || !explorerSettings_.CheckChanged()) return;
+    LE_LOG_INFO(L"View", L"Windows のエクスプローラーの表示の設定が変わったため、一覧を更新します");
+    controller_->OnExplorerSettingsChanged();
+}
+
 // ---- 資源の確認と再起動のおすすめ（REL-05。設計書 4.15）----
 void MainWindow::CheckResources() {
     le::ResourceSample s = CurrentResources();
@@ -780,6 +789,7 @@ void MainWindow::OnTimer(UINT_PTR id) {
     case kTimerLoading: controller_->OnLoadingTimer(); break;
     case kTimerResource: LogResourceUsage(controller_->Model().Count(), controller_->ViewCount()); break;
     case kTimerResourceCheck: CheckResources(); break;
+    case kTimerExplorerSettings: CheckExplorerSettings(); break;
     case kTimerConnection:
         controller_->CheckConnections();
         SetTimer(hwnd_, kTimerConnection, static_cast<UINT>(settings_.connectionCheckSeconds) * 1000u, nullptr);
@@ -830,6 +840,11 @@ LRESULT MainWindow::Handle(UINT msg, WPARAM wp, LPARAM lp) {
             CreateFonts();
             Layout();
         }
+        SetTimer(hwnd_, kTimerExplorerSettings, kExplorerSettingsDelayMs, nullptr);
+        break;
+    case WM_ACTIVATEAPP:
+        // ほかのアプリから戻ったとき：設定の変更の通知（WM_SETTINGCHANGE）が届かなかった場合に備えて確かめる
+        if (wp) SetTimer(hwnd_, kTimerExplorerSettings, kExplorerSettingsDelayMs, nullptr);
         break;
     case WM_DISPLAYCHANGE:
         Layout();
@@ -932,6 +947,7 @@ LRESULT MainWindow::Handle(UINT msg, WPARAM wp, LPARAM lp) {
         KillTimer(hwnd_, kTimerResource);
         KillTimer(hwnd_, kTimerResourceCheck);
         KillTimer(hwnd_, kTimerConnection);
+        KillTimer(hwnd_, kTimerExplorerSettings);
         SingleInstance::UnmarkWindow(hwnd_);
         if (controller_) controller_->Shutdown();
         PostQuitMessage(0);

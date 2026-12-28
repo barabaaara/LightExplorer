@@ -30,6 +30,8 @@ public:
     void SetBoundsAll(const RECT& rc, bool visibleOnly = false);
     // keep 以外の表示部品を隠す
     void HideAllExcept(const ShellViewHost* keep);
+    // すべての表示部品に、一覧の更新が必要な印を付ける（LST-05）
+    void MarkAllStale();
     void DestroyAll();
     size_t Count() const { return slots_.size(); }
 

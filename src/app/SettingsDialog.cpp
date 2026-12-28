@@ -4,6 +4,7 @@
 // ページを増やすときは、ひな形を作って kPages に 1 行足す（ほかのページには手を入れない）。
 // すべてのページを最初に作っておき、選んだページだけを表示する（［OK］では表示していないページも確かめて保存する）。
 #include "SettingsDialog.h"
+#include "ShellLocation.h"
 #include "resource.h"
 
 #include <commdlg.h>
@@ -229,6 +230,21 @@ void SaveViewPage(HWND page, le::Settings* s) {
     s->sidePanelVisible = IsChecked(page, IDC_SET_SIDEPANEL);
 }
 
+bool ViewPageCommand(HWND, Context* ctx, int id, int code) {
+    if (code != BN_CLICKED || id != IDC_SET_EXPLORER_OPTIONS) return false;
+    // Windows の設定のため、変更はその画面の［適用］［OK］で保存される（この設定画面の［OK］［キャンセル］とは関係しない。ETC-09）
+    HRESULT hr = OpenExplorerOptions();
+    if (FAILED(hr)) {
+        LE_LOG_ERROR(L"Settings", L"エクスプローラーのオプションを開けません (hr=0x%08lX)", static_cast<unsigned long>(hr));
+        MessageBoxW(ctx->dlg,
+                    le::Fmt(L"「エクスプローラーのオプション」を開けませんでした。（エラー：0x%08lX）\n"
+                            L"Windows のエクスプローラーの「…」メニューの「オプション」から開いてください。",
+                            static_cast<unsigned long>(hr)).c_str(),
+                    kTitle, MB_ICONWARNING);  // M19
+    }
+    return true;
+}
+
 // ---- ページ「アドレスバー・検索」----
 
 void LoadAddressPage(HWND page, const le::Settings& s) {
@@ -270,7 +286,7 @@ bool TransferPageCommand(HWND, Context* ctx, int id, int code) {
 const PageDef kPages[] = {
     {IDD_SETPAGE_TAB, L"タブ", LoadTabPage, ValidateTabPage, SaveTabPage, TabPageCommand},
     {IDD_SETPAGE_TABLOOK, L"タブの見た目", LoadTabLookPage, nullptr, SaveTabLookPage, TabLookPageCommand},
-    {IDD_SETPAGE_VIEW, L"表示", LoadViewPage, nullptr, SaveViewPage, nullptr},
+    {IDD_SETPAGE_VIEW, L"表示", LoadViewPage, nullptr, SaveViewPage, ViewPageCommand},
     {IDD_SETPAGE_ADDRESS, L"アドレスバー・検索", LoadAddressPage, nullptr, SaveAddressPage, nullptr},
     {IDD_SETPAGE_TRANSFER, L"設定の移行", LoadTransferPage, nullptr, SaveTransferPage, TransferPageCommand},
 };
@@ -324,7 +340,7 @@ LRESULT CALLBACK MsgFilterProc(int code, WPARAM wp, LPARAM lp) {
 // 項目の説明（灰色の文字で表示する）か
 bool IsNote(int id) {
     return id == IDC_SET_CACHE_NOTE || id == IDC_SET_CLOSE_NOTE || id == IDC_SET_ADDR_HISTORY_NOTE ||
-           id == IDC_SET_EXPORT_NOTE || id == IDC_SET_IMPORT_NOTE;
+           id == IDC_SET_EXPORT_NOTE || id == IDC_SET_IMPORT_NOTE || id == IDC_SET_EXPLORER_NOTE;
 }
 
 INT_PTR CALLBACK PageProc(HWND page, UINT msg, WPARAM wp, LPARAM lp) {

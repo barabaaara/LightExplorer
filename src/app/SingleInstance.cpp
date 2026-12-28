@@ -1,4 +1,4 @@
-﻿// LightExplorer: 多重起動の防止と、起動中のウィンドウへの引数の受け渡し
+﻿// LightExplorer: 多重起動の防止、起動中のウィンドウの検索と引数の受け渡し
 #include "SingleInstance.h"
 
 namespace {
@@ -18,17 +18,8 @@ HANDLE KeyValue(const std::wstring& key) {
     return reinterpret_cast<HANDLE>(static_cast<ULONG_PTR>(v));
 }
 
-struct FindContext {
-    HANDLE value;
-    HWND found;
-};
-
-BOOL CALLBACK FindProc(HWND hwnd, LPARAM lp) {
-    auto* ctx = reinterpret_cast<FindContext*>(lp);
-    if (ClassNameOf(hwnd) == kMainClass && GetPropW(hwnd, kPropName) == ctx->value) {
-        ctx->found = hwnd;
-        return FALSE;
-    }
+BOOL CALLBACK CollectProc(HWND hwnd, LPARAM lp) {
+    if (ClassNameOf(hwnd) == kMainClass) reinterpret_cast<std::vector<HWND>*>(lp)->push_back(hwnd);
     return TRUE;
 }
 }  // namespace
@@ -54,23 +45,37 @@ bool SingleInstance::IsRunning(const std::wstring& key) {
     return true;
 }
 
-bool SingleInstance::Forward(const std::wstring& key, const std::wstring& path) {
-    FindContext ctx{KeyValue(key), nullptr};
-    // 起動直後でウィンドウがまだない場合に備えて、少し待ちながら探す
-    for (int i = 0; i < 20 && !ctx.found; ++i) {
-        EnumWindows(FindProc, reinterpret_cast<LPARAM>(&ctx));
-        if (!ctx.found) Sleep(100);
+std::vector<HWND> SingleInstance::AllMainWindows() {
+    std::vector<HWND> windows;
+    EnumWindows(CollectProc, reinterpret_cast<LPARAM>(&windows));
+    return windows;
+}
+
+HWND SingleInstance::FindMainWindow(const std::wstring& key) {
+    HANDLE value = KeyValue(key);
+    for (HWND hwnd : AllMainWindows()) {
+        if (GetPropW(hwnd, kPropName) == value) return hwnd;
     }
-    if (!ctx.found) return false;
+    return nullptr;
+}
+
+bool SingleInstance::Forward(const std::wstring& key, const std::wstring& path) {
+    // 起動直後でウィンドウがまだない場合に備えて、少し待ちながら探す
+    HWND found = nullptr;
+    for (int i = 0; i < 20 && !found; ++i) {
+        found = FindMainWindow(key);
+        if (!found) Sleep(100);
+    }
+    if (!found) return false;
     DWORD pid = 0;
-    GetWindowThreadProcessId(ctx.found, &pid);
+    GetWindowThreadProcessId(found, &pid);
     AllowSetForegroundWindow(pid);
     COPYDATASTRUCT cds{};
     cds.dwData = kCopyDataId;
     cds.cbData = static_cast<DWORD>((path.size() + 1) * sizeof(wchar_t));
     cds.lpData = const_cast<wchar_t*>(path.c_str());
     DWORD_PTR result = 0;
-    return SendMessageTimeoutW(ctx.found, WM_COPYDATA, 0, reinterpret_cast<LPARAM>(&cds), SMTO_ABORTIFHUNG, 5000,
+    return SendMessageTimeoutW(found, WM_COPYDATA, 0, reinterpret_cast<LPARAM>(&cds), SMTO_ABORTIFHUNG, 5000,
                                &result) != 0;
 }
 

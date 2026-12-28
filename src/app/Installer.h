@@ -1,4 +1,4 @@
-﻿// LightExplorer: インストール・アンインストール（管理者権限なし、ユーザー単位）
+﻿// LightExplorer: インストール・更新・アンインストール（管理者権限なし、ユーザー単位。設計書 3.12、4.12）
 #pragma once
 #include "AppCommon.h"
 
@@ -6,8 +6,12 @@ namespace Installer {
 
 std::wstring InstallDir();
 bool IsRunningFromInstallDir();
+// 配布用のファイル（LightExplorer_Setup_<版数>.exe）として起動したか
+bool IsSetupExe();
 
-// インストールする。インストールした exe を起動してほしい場合は、その exe のパスを返す（それ以外は空）
+// 配布用のファイルからのインストール・更新。続けて起動する exe のパスを返す（起動しないときは空）
+std::wstring RunSetup();
+// メニューの「このPCにインストール」。owner を閉じて、インストールした exe を起動するときは、そのパスを返す（それ以外は空）
 std::wstring RunInstall(HWND owner);
 
 // アンインストール（/uninstall）。instanceKey は既定の設定フォルダの識別子

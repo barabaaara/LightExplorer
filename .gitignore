@@ -3,6 +3,9 @@
 
 # ビルドの出力（ソリューション内の build/ に出す）
 build/
+
+# 配布用のファイル（bat\package.bat が作る）
+dist/
 [Dd]ebug/
 [Rr]elease/
 x64/

@@ -76,6 +76,7 @@ HRESULT ShellViewHost::Navigate(PCIDLIST_ABSOLUTE pidl) {
 }
 
 void ShellViewHost::Refresh() {
+    stale_ = false;
     ComPtr<IShellView> sv;
     if (CurrentView(sv)) sv->Refresh();
 }
@@ -217,6 +218,7 @@ STDMETHODIMP ShellViewHost::OnNavigationPending(PCIDLIST_ABSOLUTE pidlFolder) {
 }
 
 STDMETHODIMP ShellViewHost::OnViewCreated(IShellView* psv) {
+    stale_ = false;  // 新しい一覧は、今の設定で表示される
     UnhookViewEvents();
     if (!psv) return S_OK;
     ComPtr<IDispatch> disp;

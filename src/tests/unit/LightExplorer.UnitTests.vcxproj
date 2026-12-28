@@ -22,13 +22,13 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>DynamicLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>DynamicLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
@@ -99,11 +99,13 @@
     <ClCompile Include="..\..\core\AsyncFileWriter.cpp" />
     <ClCompile Include="..\..\core\ClipboardPolicy.cpp" />
     <ClCompile Include="..\..\core\Connection.cpp" />
+    <ClCompile Include="..\..\core\ExplorerSettings.cpp" />
     <ClCompile Include="..\..\core\IniFile.cpp" />
     <ClCompile Include="..\..\core\Logger.cpp" />
     <ClCompile Include="..\..\core\ResourceAdvisor.cpp" />
     <ClCompile Include="..\..\core\Settings.cpp" />
     <ClCompile Include="..\..\core\SettingsTransfer.cpp" />
+    <ClCompile Include="..\..\core\SetupPolicy.cpp" />
     <ClCompile Include="..\..\core\StringUtil.cpp" />
     <ClCompile Include="..\..\core\TabHistory.cpp" />
     <ClCompile Include="..\..\core\TabModel.cpp" />
@@ -112,6 +114,7 @@
     <ClCompile Include="AddressHistoryTests.cpp" />
     <ClCompile Include="ClipboardPolicyTests.cpp" />
     <ClCompile Include="ConnectionTests.cpp" />
+    <ClCompile Include="ExplorerSettingsTests.cpp" />
     <ClCompile Include="FileTests.cpp" />
     <ClCompile Include="HistoryTests.cpp" />
     <ClCompile Include="IniFileTests.cpp" />
@@ -120,6 +123,7 @@
     <ClCompile Include="ResourceAdvisorTests.cpp" />
     <ClCompile Include="SessionTests.cpp" />
     <ClCompile Include="SettingsTests.cpp" />
+    <ClCompile Include="SetupPolicyTests.cpp" />
     <ClCompile Include="TabHistoryTests.cpp" />
     <ClCompile Include="TransferTests.cpp" />
     <ClCompile Include="TabModelTests.cpp" />

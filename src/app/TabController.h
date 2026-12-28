@@ -69,6 +69,9 @@ public:
     void ApplySettings();
     // 移動した場所を記録するアドレスバーの履歴（NAV-09。持ち主は呼び出し元）
     void SetAddressHistory(le::AddressHistory* history) { history_ = history; }
+    // Windows のエクスプローラーの設定（拡張子の表示など）が変わった：表示中の一覧をすぐに更新し、ほかのタブは次に選んだ
+    // ときに更新する（LST-05。設計書 4.22）
+    void OnExplorerSettingsChanged();
     // 表示部品をすべて作り直す（ペインの表示設定を変えたとき）
     void RecreateViews();
     // 表示エリアの大きさが変わった。visibleOnly：見えている表示部品だけを合わせる（枠のドラッグ中。隠れている分は
@@ -125,6 +128,8 @@ private:
     void CommitNav(uint32_t tabId, le::NavKind kind, const le::Location& loc);
     void DisplayHost(ShellViewHost* host);
     void DisplayNone();
+    // 表示中の一覧に更新が必要な印があれば、更新する（LST-05）
+    void RefreshIfStale();
     void ShowConnecting(const std::wstring& parsingName);  // 「接続しています…」
     void Warn(const std::wstring& text) const;             // 警告のメッセージ ボックス
     // 設定（すぐ切り替えられるタブの数、サイドパネル）を表示部品の置き場に反映する
